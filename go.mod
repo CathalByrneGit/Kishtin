@@ -4,9 +4,9 @@ go 1.27.5
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/cenkalti/backoff/v7 v7.0.3
+	github.com/cenkalti/backoff/v7 v7.1.1
 	github.com/danielgtaylor/huma/v2 v2.41.0
-	github.com/doordash-oss/oapi-codegen-dd/v3 v3.77.5
+	github.com/doordash-oss/oapi-codegen-dd/v3 v3.77.6
 	github.com/gabriel-vasile/mimetype v1.4.17
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/go-playground/validator/v10 v10.30.6
