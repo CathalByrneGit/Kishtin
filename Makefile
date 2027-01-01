@@ -4,7 +4,7 @@ OAPI_CODEGEN ?= $(GO) run github.com/doordash-oss/oapi-codegen-dd/v3/cmd/oapi-co
 SQLC ?= sqlc
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-.PHONY: build release-snapshot test test-cgo lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
+.PHONY: build release-snapshot test test-cgo test-wasm lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
 
 # The Go build embeds frontend/dist, so build the screens first.
 build: frontend
@@ -45,6 +45,13 @@ test: frontend
 # The conformance suite must pass on both SQLite drivers.
 test-cgo: frontend
 	CGO_ENABLED=1 $(GO) test -tags sqlite_cgo ./...
+
+# The store's conformance suite on the browser demo's SQLite driver. The
+# environment is cleared because Go's wasm runner fails on a large one.
+test-wasm:
+	GOOS=js GOARCH=wasm $(GO) test -c -o bin/sqlite.test.wasm ./internal/store/sqlite
+	cd internal/store/sqlite && env -i PATH="$$PATH" HOME="$$HOME" \
+	  "$$($(GO) env GOROOT)/lib/wasm/go_js_wasm_exec" $(CURDIR)/bin/sqlite.test.wasm -test.run 'TestConformance' -test.v
 
 lint: frontend
 	golangci-lint run

@@ -1,3 +1,5 @@
+//go:build !js
+
 // Package pdftext reads the text of a PDF, page by page, using PDFium
 // compiled to WebAssembly, so the server stays free of CGO. The engine
 // starts on first use and is shared after that.
