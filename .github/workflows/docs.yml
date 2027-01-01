@@ -1,13 +1,14 @@
 name: Docs
 
-# Builds the documentation site from docs/ with Zensical on every pull
-# request that touches it, and publishes it to GitHub Pages from main.
+# Builds the documentation site from docs/ with Zensical, and the browser demo
+# of Kishtin inside it at demo/, on every pull request that touches either, and
+# publishes both to GitHub Pages from main. A repository has one Pages site.
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "zensical.toml", "website/**", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "zensical.toml", "website/**", "cmd/kishtin-demo/**", "internal/**", "frontend/**", "go.mod", "go.sum", "Makefile", ".github/workflows/docs.yml"]
   pull_request:
-    paths: ["docs/**", "zensical.toml", "website/**", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "zensical.toml", "website/**", "cmd/kishtin-demo/**", "internal/**", "frontend/**", "go.mod", "go.sum", "Makefile", ".github/workflows/docs.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,9 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
       - uses: astral-sh/setup-uv@v7
-      - name: Build the site
-        run: make docs
+      - name: Build the site and the demo
+        run: make site
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

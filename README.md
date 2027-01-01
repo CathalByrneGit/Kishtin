@@ -8,6 +8,7 @@ A kitchen system for one restaurant. Staff log food safety checks on a tablet or
 
 **[cathalbyrnegit.github.io/Kishtin](https://cathalbyrnegit.github.io/Kishtin/)**, built from [`docs/`](docs/).
 
+- [Try it in your browser](https://cathalbyrnegit.github.io/Kishtin/try/): the real Kishtin with an invented kitchen, nothing to install.
 - [Getting started](docs/getting-started.md): setting Kishtin up in a restaurant, step by step, for non-technical owners.
 - [What Kishtin does](docs/features.md): everything built today, and what is not built yet.
 - [Keeping the Kishtin computer safe](docs/security.md): disk encryption, updates, backups and restoring.

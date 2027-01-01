@@ -4,7 +4,7 @@ OAPI_CODEGEN ?= $(GO) run github.com/doordash-oss/oapi-codegen-dd/v3/cmd/oapi-co
 SQLC ?= sqlc
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-.PHONY: build release-snapshot test test-cgo test-wasm demo-wasm demo demo-e2e lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
+.PHONY: build release-snapshot test test-cgo test-wasm demo-wasm demo demo-e2e lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve site e2e
 
 # The Go build embeds frontend/dist, so build the screens first.
 build: frontend
@@ -20,6 +20,13 @@ release-snapshot:
 UV ?= uv
 docs:
 	$(UV) run --project website --frozen zensical build --strict --clean -f zensical.toml
+
+# The documentation site with the browser demo inside it, as published. The
+# docs build cleans its folder, so the demo is copied in afterwards.
+site: docs demo
+	mkdir -p website/site/demo
+	cp -R frontend/dist-demo/. website/site/demo/
+	cp internal/legal/licenses.txt website/site/demo/licenses.txt
 
 docs-serve:
 	$(UV) run --project website --frozen zensical serve -f zensical.toml

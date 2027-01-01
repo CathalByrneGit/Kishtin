@@ -172,6 +172,8 @@ Rules:
 ```
 cmd/kishtind/          server daemon: config, wiring, startup
 cmd/kishtin/           CLI for people and agents (JSON output with --json)
+cmd/kishtin-demo/      browser demo: Kishtin as WebAssembly in a Web Worker
+internal/demo/         the demo's invented kitchen and the routes it cannot serve
 internal/haccp/        HACCP records, critical limits, pass/fail rules
 internal/menu/         dishes, timings, stations, equipment, capacities
 internal/orders/       orders, items, courses, ticket lifecycle
@@ -409,6 +411,10 @@ make migrate    # goose up for the configured backend
 make test-pg    # conformance suite against Postgres (needs a local Postgres)
 make test-duckdb # DuckDB backend tests (CGO build)
 make docs       # documentation site from docs/ with Zensical (published to GitHub Pages)
+make demo       # browser demo (WebAssembly) into frontend/dist-demo/
+make demo-e2e   # browser tests of the demo
+make test-wasm  # store and bridge tests in WebAssembly
+make site       # documentation site with the demo at demo/
 ```
 
 ### Conventions
