@@ -40,6 +40,7 @@
   } from "@lucide/svelte";
   import { onMount } from "svelte";
   import LogForm from "./components/LogForm.svelte";
+  import DemoBanner from "./demo/DemoBanner.svelte";
   import { api } from "./lib/api";
   import { dublinDate, dublinTime, longDate } from "./lib/format";
   import { connect, disconnect, live, onChange } from "./lib/live.svelte";
@@ -299,6 +300,10 @@
 
 <FlashBanner />
 
+{#if import.meta.env.MODE === "demo"}
+  <DemoBanner login={!session.token && screen.kind !== "collection"} />
+{/if}
+
 {#snippet brandName(rail: boolean)}
   <a class="brand" href="/pass" aria-label="Kishtin home">
     {#if rail}
@@ -477,7 +482,8 @@
 
   .top-bar {
     position: sticky;
-    top: 0;
+    /* under the browser demo's banner; 0 everywhere else */
+    top: var(--demo-banner, 0px);
     z-index: 10;
   }
 

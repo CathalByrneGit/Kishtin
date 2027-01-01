@@ -1,0 +1,26 @@
+.demo-loading {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  font-size: 1.25rem;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #111);
+}
+
+.demo-loading p {
+  margin: 0;
+  max-width: 32ch;
+}
+
+.demo-loading button {
+  min-height: 56px;
+  padding: 0 32px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

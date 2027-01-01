@@ -4,7 +4,7 @@ OAPI_CODEGEN ?= $(GO) run github.com/doordash-oss/oapi-codegen-dd/v3/cmd/oapi-co
 SQLC ?= sqlc
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-.PHONY: build release-snapshot test test-cgo test-wasm demo-wasm lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
+.PHONY: build release-snapshot test test-cgo test-wasm demo-wasm demo demo-e2e lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
 
 # The Go build embeds frontend/dist, so build the screens first.
 build: frontend
@@ -65,6 +65,16 @@ demo-wasm:
 	gzip -9 -n -c bin/kishtin.wasm > $(DEMO_DIR)/kishtin.wasm.bin
 	install -m 644 "$$($(GO) env GOROOT)/lib/wasm/wasm_exec.js" $(DEMO_DIR)/wasm_exec.js
 	install -m 644 frontend/demo/worker.js $(DEMO_DIR)/worker.js
+
+# The whole browser demo, as static files in frontend/dist-demo.
+demo: demo-wasm frontend-deps
+	cd frontend && VERSION=$(VERSION) $(BUN) run build:demo
+
+# Browser tests of the demo, served from a folder as the docs site serves it.
+demo-e2e: demo
+	mkdir -p e2e/.demo-root/Kishtin/demo
+	cp -R frontend/dist-demo/. e2e/.demo-root/Kishtin/demo/
+	cd e2e && $(BUN) install --frozen-lockfile && $(BUN) x playwright test -c playwright.demo.config.ts
 
 lint: frontend
 	golangci-lint run

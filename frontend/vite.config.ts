@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   const demo = mode === "demo";
   return {
     base: demo ? "./" : "/",
+    define: { __DEMO_VERSION__: JSON.stringify(encodeURIComponent(process.env.VERSION ?? "dev")) },
     // The demo cannot be installed as an app: there is nothing at "/".
     plugins: [svelte(), demo && { name: "no-manifest", transformIndexHtml: (html: string) => html.replace(/\s*<link rel="manifest"[^>]*>/, "") }],
     resolve: {

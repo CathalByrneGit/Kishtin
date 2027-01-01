@@ -69,6 +69,34 @@ jobs:
           path: e2e/test-results
           retention-days: 3
 
+  # The browser demo: its SQLite driver and bridge in WebAssembly, then the
+  # built demo in a real browser.
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install the test browser
+        run: cd e2e && bun install --frozen-lockfile && bunx playwright install --with-deps chromium
+      - name: WebAssembly and demo tests
+        run: make test-wasm demo-e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-traces
+          path: e2e/test-results
+          retention-days: 3
+
   # Builds every release download once, as a release would, without
   # publishing it.
   snapshot:
