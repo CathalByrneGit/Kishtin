@@ -4,7 +4,7 @@ OAPI_CODEGEN ?= $(GO) run github.com/doordash-oss/oapi-codegen-dd/v3/cmd/oapi-co
 SQLC ?= sqlc
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-.PHONY: build release-snapshot test test-cgo test-wasm lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
+.PHONY: build release-snapshot test test-cgo test-wasm demo-wasm lint generate migrate dev frontend frontend-deps frontend-test test-pg test-duckdb docs docs-serve e2e
 
 # The Go build embeds frontend/dist, so build the screens first.
 build: frontend
@@ -52,6 +52,19 @@ test-wasm:
 	GOOS=js GOARCH=wasm $(GO) test -c -o bin/sqlite.test.wasm ./internal/store/sqlite
 	cd internal/store/sqlite && env -i PATH="$$PATH" HOME="$$HOME" \
 	  "$$($(GO) env GOROOT)/lib/wasm/go_js_wasm_exec" $(CURDIR)/bin/sqlite.test.wasm -test.run 'TestConformance' -test.v
+	GOOS=js GOARCH=wasm $(GO) test -c -o bin/bridge.test.wasm ./cmd/kishtin-demo
+	env -i PATH="$$PATH" HOME="$$HOME" \
+	  "$$($(GO) env GOROOT)/lib/wasm/go_js_wasm_exec" bin/bridge.test.wasm -test.v
+
+# The browser demo's Go program, Go's loader for it and the worker script.
+# The program is shipped gzipped, so the download is small on any host.
+DEMO_DIR = frontend/dist-demo
+demo-wasm:
+	mkdir -p $(DEMO_DIR) bin
+	GOOS=js GOARCH=wasm $(GO) build -trimpath -ldflags "-s -w" -o bin/kishtin.wasm ./cmd/kishtin-demo
+	gzip -9 -n -c bin/kishtin.wasm > $(DEMO_DIR)/kishtin.wasm.bin
+	install -m 644 "$$($(GO) env GOROOT)/lib/wasm/wasm_exec.js" $(DEMO_DIR)/wasm_exec.js
+	install -m 644 frontend/demo/worker.js $(DEMO_DIR)/worker.js
 
 lint: frontend
 	golangci-lint run
