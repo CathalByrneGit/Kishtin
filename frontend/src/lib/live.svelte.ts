@@ -4,6 +4,7 @@
 
 import { authHeaders } from "./api";
 import { parseEvents } from "./sse";
+import { request } from "./transport";
 
 export type LiveStatus = "connecting" | "synced" | "offline";
 
@@ -29,7 +30,7 @@ let retry = 1000;
 
 async function run(signal: AbortSignal): Promise<void> {
   live.status = "connecting";
-  const res = await fetch("/api/events", { headers: authHeaders(), signal });
+  const res = await request("/api/events", { headers: authHeaders(), signal });
   if (!res.ok || !res.body) throw new Error(`events: ${res.status}`);
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";

@@ -16,6 +16,7 @@ extra_css = ["assets/stylesheets/extra.css"]
 use_directory_urls = true
 nav = [
   {"Overview" = "index.md"},
+  {"Try it in your browser" = "try.md"},
   {"What Kishtin does" = "features.md"},
   {"Start here" = [
     {"Getting started" = "getting-started.md"},

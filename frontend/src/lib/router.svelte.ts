@@ -1,16 +1,21 @@
 // A small History API router. Links are ordinary <a href> elements (the
 // sidebar renders its own), so same-origin clicks are intercepted and the
 // address bar updated without a page load. The server answers every app
-// path with index.html.
+// path with index.html. The browser demo keeps the page after the # instead
+// (see address.ts).
 
-export const route = $state({ path: location.pathname, search: location.search });
+import { readAddress, writeAddress } from "./address";
+import { DEMO } from "./demo";
+
+export const route = $state(readAddress(location, DEMO));
 
 /** navigate moves to an app path such as "/records?range=7". */
 export function navigate(href: string, replace = false): void {
   const u = new URL(href, location.origin);
   if (u.pathname + u.search === route.path + route.search) return;
-  if (replace) history.replaceState(null, "", u.pathname + u.search);
-  else history.pushState(null, "", u.pathname + u.search);
+  const address = writeAddress(u.pathname, u.search, DEMO);
+  if (replace) history.replaceState(null, "", address);
+  else history.pushState(null, "", address);
   route.path = u.pathname;
   route.search = u.search;
 }
@@ -32,7 +37,10 @@ export function setParam(name: string, value: string | null): void {
 /** initRouter starts listening to link clicks and the back button. */
 export function initRouter(): () => void {
   const onClick = (e: MouseEvent) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // In the demo a link's own address does not exist on the site, so a
+    // modified or middle click opens the page here too.
+    const modified = e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+    if (e.defaultPrevented || (modified && (!DEMO || e.button > 1))) return;
     const a = (e.target as Element | null)?.closest("a");
     if (!a || a.target || a.hasAttribute("download")) return;
     const u = new URL(a.href, location.href);
@@ -41,12 +49,17 @@ export function initRouter(): () => void {
     navigate(u.pathname + u.search);
   };
   const onPop = () => {
-    route.path = location.pathname;
-    route.search = location.search;
+    Object.assign(route, readAddress(location, DEMO));
   };
   document.addEventListener("click", onClick);
   window.addEventListener("popstate", onPop);
+  if (DEMO) {
+    document.addEventListener("auxclick", onClick);
+    window.addEventListener("hashchange", onPop);
+  }
   return () => {
+    document.removeEventListener("auxclick", onClick);
+    window.removeEventListener("hashchange", onPop);
     document.removeEventListener("click", onClick);
     window.removeEventListener("popstate", onPop);
   };

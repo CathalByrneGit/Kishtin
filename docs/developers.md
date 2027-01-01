@@ -66,6 +66,10 @@ make generate   # sqlc queries, api/openapi.json, the CLI's API client and the s
 make e2e        # browser tests of the screens against a real kishtind (needs: cd e2e && bunx playwright install chromium)
 make docs       # the documentation site from docs/, into website/site/ (needs uv)
 make docs-serve # the same, served with live reload on :8000
+make demo       # the browser demo, as static files in frontend/dist-demo/
+make demo-e2e   # browser tests of the demo, served from a folder as the site serves it
+make test-wasm  # the store's tests and the demo's bridge in WebAssembly (needs Node)
+make site       # the documentation site with the demo in website/site/demo/
 ```
 
 The documentation is published at **https://cathalbyrnegit.github.io/Kishtin/**, built from `docs/` with [Zensical](https://zensical.org) by `.github/workflows/docs.yml` on every push to `main`. Add a new page to `nav` in `zensical.toml`. Links to files outside `docs/` go to their GitHub address, so they work on the site too.
@@ -75,3 +79,13 @@ The documentation is published at **https://cathalbyrnegit.github.io/Kishtin/**,
 CI also checks the Go code against the Go vulnerability database every week (`.github/workflows/vuln.yml`), and Dependabot opens weekly pull requests for out-of-date dependencies.
 
 Tests, fixtures and docs use synthetic data only.
+
+### The browser demo
+
+[Try Kishtin in your browser](try.md) is the real service and API compiled to WebAssembly (`cmd/kishtin-demo`), run in a Web Worker with an in-memory database that `internal/demo` fills with an invented kitchen on every load. The screens are the same Svelte app, built with `vite build --mode demo`, which sends API requests to the worker instead of the network.
+
+Things to know when changing Kishtin:
+
+- The browser build uses `github.com/ncruces/go-sqlite3`, because `modernc.org/sqlite` does not build for `js/wasm`. The programs for a computer never link it.
+- A route that needs hardware, a network or files must be listed in `internal/demo/blocked.go`.
+- The demo keeps nothing on the device and asks nothing of any other site.

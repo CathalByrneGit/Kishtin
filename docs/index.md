@@ -11,6 +11,7 @@ description: Install Kishtin, then find the guide for HACCP records, the pass, t
 
 <div class="hero-actions" markdown>
 [Get started](getting-started.md){ .md-button .md-button--primary }
+[Try it in your browser](try.md){ .md-button }
 [Install](install.md){ .md-button }
 [Screens](screens.md){ .md-button }
 </div>

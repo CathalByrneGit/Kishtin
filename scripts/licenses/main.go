@@ -50,7 +50,7 @@ func run(w io.Writer) error {
 	}
 	var b bytes.Buffer
 	b.WriteString(own)
-	section(&b, "Go modules linked into kishtind and kishtin", gomods)
+	section(&b, "Go modules linked into kishtind, kishtin and the browser demo", gomods)
 	section(&b, "npm packages the screens are built from", npms)
 	_, err = w.Write(b.Bytes())
 	return err
@@ -119,21 +119,33 @@ type goModule struct {
 	Main               bool
 }
 
+// goModules are the modules linked into any program: those for a computer,
+// and the browser demo, which is built for js/wasm and links some of its own.
 func goModules() ([]pkg, error) {
+	seen := map[string]pkg{}
+	for _, build := range [][]string{nil, {"GOOS=js", "GOARCH=wasm"}} {
+		if err := addModules(seen, build); err != nil {
+			return nil, err
+		}
+	}
+	return sorted(seen), nil
+}
+
+func addModules(seen map[string]pkg, env []string) error {
 	cmd := exec.Command("go", "list", "-deps", "-json=Module", "./cmd/...")
+	cmd.Env = append(os.Environ(), env...)
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("go list: %w", err)
+		return fmt.Errorf("go list: %w", err)
 	}
-	seen := map[string]pkg{}
 	dec := json.NewDecoder(bytes.NewReader(out))
 	for {
 		var v struct{ Module *goModule }
 		if err := dec.Decode(&v); errors.Is(err, io.EOF) {
 			break
 		} else if err != nil {
-			return nil, fmt.Errorf("read go list: %w", err)
+			return fmt.Errorf("read go list: %w", err)
 		}
 		m := v.Module
 		if m == nil || m.Main {
@@ -143,7 +155,7 @@ func goModules() ([]pkg, error) {
 			seen[m.Path] = pkg{name: m.Path, version: m.Version, files: licenceFiles(m.Dir)}
 		}
 	}
-	return sorted(seen), nil
+	return nil
 }
 
 type packageJSON struct {

@@ -2,6 +2,7 @@
 // api.d.ts, which comes from the server's OpenAPI spec.
 
 import type { components } from "./schema";
+import { request } from "./transport";
 import { endSession, session } from "./session.svelte";
 
 export type Schemas = components["schemas"];
@@ -76,7 +77,7 @@ async function send(method: string, path: string, opts: SendOpts = {}): Promise<
   }
   let res: Response;
   try {
-    res = await fetch(url(path, opts.query), { method, headers, body });
+    res = await request(url(path, opts.query), { method, headers, body });
   } catch {
     throw new OfflineError();
   }
