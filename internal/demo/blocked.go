@@ -22,6 +22,8 @@ var blocked = []struct {
 	{nil, regexp.MustCompile(`^/api/(backups|startup|files)(/.*)?$`)},
 	{nil, regexp.MustCompile(`^/api/devices/`)},
 	{nil, regexp.MustCompile(`^/api/recover$`)},
+	// A key is only for pairing a device or for the command line.
+	{[]string{"POST"}, regexp.MustCompile(`^/api/keys$`)},
 	{nil, regexp.MustCompile(`^/api/voice/log/[^/]+/audio$`)},
 	{[]string{"PUT", "POST", "DELETE"}, regexp.MustCompile(`^/api/connectors/[^/]+$`)},
 	{[]string{"PUT", "POST", "DELETE"}, regexp.MustCompile(`^/api/tills/[^/]+/.+$`)},

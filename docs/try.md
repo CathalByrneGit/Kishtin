@@ -28,7 +28,7 @@ These need Kishtin installed on a computer:
 
 - speech recognition and spoken replies (typed voice commands do work)
 - orders from Square and sales from SumUp
-- pairing tablets
+- pairing tablets and making device keys
 - backups
 - uploading files and photos, paper import and reading PDFs
 - starting with the computer

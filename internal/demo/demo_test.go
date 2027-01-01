@@ -242,7 +242,7 @@ func TestBlocked(t *testing.T) {
 	blocked := []string{
 		"GET /api/backups", "POST /api/backups", "GET /api/startup", "PUT /api/startup",
 		"POST /api/files", "GET /api/files/abc", "POST /api/devices/pair", "POST /api/devices/join-codes",
-		"POST /api/recover", "GET /api/voice/log/1/audio",
+		"POST /api/recover", "GET /api/voice/log/1/audio", "POST /api/keys",
 		"PUT /api/connectors/square", "POST /api/connectors/square", "DELETE /api/connectors/square",
 		"POST /api/tills/square/sync", "PUT /api/tills/square/mappings", "DELETE /api/tills/square/mappings",
 		"GET /api/tills/square/catalog", "GET /api/tills/sumup/locations",
@@ -266,7 +266,7 @@ func TestBlocked(t *testing.T) {
 	for _, route := range []string{
 		"GET /api/kitchen", "GET /api/haccp/today", "POST /api/voice/command", "GET /api/voice/log",
 		"GET /api/connectors", "GET /api/tills/square", "GET /api/haccp/editions", "GET /api/haccp/books",
-		"GET /api/haccp/paperwork",
+		"GET /api/haccp/paperwork", "GET /api/keys",
 	} {
 		method, path, _ := strings.Cut(route, " ")
 		serve(method, path)
